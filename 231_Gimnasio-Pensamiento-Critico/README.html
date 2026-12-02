@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>README · Gimnasio de Pensamiento Crítico</title>
+  <style>
+    :root { --primario: #4a148c; --acento: #2575fc; --borde: #d9d2ec; --suave: #6b6480; --fondo: #f5f2fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f1b2e; background: var(--fondo); line-height: 1.65; }
+    header.encabezado { background: linear-gradient(135deg, #6a11cb, var(--acento)); color: #fff; padding: 40px 24px; text-align: center; }
+    header.encabezado h1 { margin: 0 0 8px; font-size: 2rem; }
+    header.encabezado p { margin: 0; opacity: .92; }
+    .layout { max-width: 1000px; margin: 0 auto; padding: 0 20px 60px; display: grid; grid-template-columns: 240px 1fr; gap: 32px; }
+    nav.indice { position: sticky; top: 20px; align-self: start; background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 4px 16px rgba(40,20,90,.1); margin-top: 24px; font-size: .92rem; }
+    nav.indice strong { color: var(--primario); display: block; margin-bottom: 8px; }
+    nav.indice a { display: block; color: #333; text-decoration: none; padding: 4px 0; }
+    nav.indice a:hover { color: var(--acento); }
+    main { background: #fff; border-radius: 14px; box-shadow: 0 6px 20px rgba(40,20,90,.12); padding: 32px 36px; margin-top: 24px; }
+    h2 { color: var(--primario); border-bottom: 2px solid var(--borde); padding-bottom: 6px; margin-top: 36px; }
+    h3 { color: #333; margin-top: 24px; }
+    a { color: var(--acento); }
+    code { background: #efeaf8; padding: 2px 6px; border-radius: 6px; font-family: Consolas, "Courier New", monospace; font-size: .92em; }
+    pre { background: #1f1b2e; color: #f5f2fb; padding: 14px 16px; border-radius: 10px; overflow-x: auto; }
+    pre code { background: none; padding: 0; color: inherit; }
+    blockquote { margin: 16px 0; padding: 12px 16px; background: #f3effa; border-left: 4px solid var(--primario); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .95rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    th { color: var(--primario); background: var(--fondo); }
+    hr { border: none; border-top: 1px solid var(--borde); margin: 32px 0; }
+    .pie { text-align: center; color: var(--suave); font-size: .9rem; margin-top: 28px; }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      nav.indice { position: static; }
+      main { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="encabezado">
+  <h1>Gimnasio de Pensamiento Crítico</h1>
+  <p>Aplicación web para practicar el razonamiento crítico con inteligencia artificial</p>
+</header>
+
+<div class="layout">
+
+<nav class="indice">
+  <strong>Contenido</strong>
+  <a href="#que-es">Qué es</a>
+  <a href="#caracteristicas">Características</a>
+  <a href="#modos">Modos de entrenamiento</a>
+  <a href="#proveedores">Proveedores y modelos</a>
+  <a href="#inicio-rapido">Inicio rápido</a>
+  <a href="#uso">Uso paso a paso</a>
+  <a href="#descargar">Descargar una sesión</a>
+  <a href="#pasaporte">Pasaporte</a>
+  <a href="#privacidad">API keys y privacidad</a>
+  <a href="#estructura">Estructura del proyecto</a>
+  <a href="#tecnica">Arquitectura técnica</a>
+  <a href="#problemas">Solución de problemas</a>
+  <a href="#limitaciones">Limitaciones</a>
+  <a href="#creditos">Créditos y licencia</a>
+</nav>
+
+<main>
+
+<h1 id="gimnasio-de-pensamiento-critico">Gimnasio de Pensamiento Crítico</h1>
+
+<p>Aplicación web en HTML5, CSS y JavaScript puro que genera sesiones de entrenamiento de pensamiento crítico con inteligencia artificial. La IA hace de entrenador; tú haces el razonamiento.</p>
+
+<blockquote>
+  <p>Diseñado por <strong>Juan Guillermo Rivera Berrío</strong> con tecnología Claude Haiku 5.4, a partir de la propuesta de <strong>Edward Cheng-I Wu</strong> en GitHub.</p>
+</blockquote>
+
+<h2 id="que-es">Qué es</h2>
+
+<p>Muchas personas son rigurosas en su campo profesional y, sin embargo, caen ante el mismo tipo de error lógico cuando aparece en un contexto desconocido: una noticia alarmista, una propuesta comercial o un informe con una cifra mal usada. La destreza no se transfiere sola.</p>
+
+<p>Esta aplicación es un gimnasio para ese entrenamiento. Genera casos nuevos con IA, te pide que comprometas una respuesta o una lectura, y luego analiza contigo qué estructura de razonamiento estaba en juego. Está inspirada en el proyecto <a href="https://github.com/Imbad0202/critical-thinking-for-humans">critical-thinking-for-humans</a> de Edward Cheng-I Wu (repositorio del usuario <code>Imbad0202</code>), que propone tres modos de práctica: <em>drill</em>, <em>scene</em> y <em>detective</em>.</p>
+
+<h2 id="caracteristicas">Características</h2>
+
+<ul>
+  <li><strong>Tres modos de práctica</strong> (drill, escena y detective), con contenido generado en tiempo real.</li>
+  <li><strong>Tres proveedores de IA</strong>: Red Descartes (gratuito, sin API key), Pollinations y OpenRouter.</li>
+  <li><strong>Generación de texto e imágenes</strong> con los modelos definidos en la carpeta <code>Modelo</code> del proyecto original.</li>
+  <li><strong>Ilustraciones</strong> para cada ítem, escena o caso (opcionales).</li>
+  <li><strong>Pasaporte de aprendizaje</strong> local: registra tus aciertos y fallos por estructura de razonamiento y detecta patrones.</li>
+  <li><strong>Descarga de la sesión</strong> en un archivo HTML independiente, con las imágenes incluidas.</li>
+  <li><strong>Fórmulas matemáticas</strong> renderizadas con MathJax, tanto en la app como en las sesiones descargadas (LaTeX entre <code>\(...\)</code> o <code>\[...\]</code>).</li>
+  <li><strong>Interfaz en español</strong>, responsiva (escritorio, tableta y teléfono).</li>
+</ul>
+
+<h2 id="modos">Modos de entrenamiento</h2>
+
+<h3>Drill: juicio sobre argumentos</h3>
+
+<p>Recibes un argumento con una brecha lógica o metodológica. Eliges una interpretación de cuatro opciones <strong>antes</strong> de ver el análisis. Después, la app explica por qué la opción correcta lo es, por qué fallan los distractores y cuál es el patrón transferible.</p>
+
+<p>Las estructuras de razonamiento que se practican son catorce:</p>
+
+<table>
+  <thead><tr><th>Estructura</th><th>Qué detecta</th></tr></thead>
+  <tbody>
+    <tr><td>Supuesto necesario</td><td>Una premisa que el argumento da por hecha sin justificarla</td></tr>
+    <tr><td>Causa alternativa</td><td>Un tercer factor que explica lo mismo</td></tr>
+    <tr><td>Causalidad invertida</td><td>Que la causa y el efecto estén al revés</td></tr>
+    <tr><td>Coincidencia temporal</td><td>Que dos cosas ocurran juntas sin relación demostrada</td></tr>
+    <tr><td>Selección de muestra</td><td>Una muestra que excluye los casos que podrían refutar la tesis</td></tr>
+    <tr><td>Variable proxy inadecuada</td><td>Una métrica que mide otra cosa distinta a la que se afirma</td></tr>
+    <tr><td>Suficiencia de la evidencia</td><td>Una conclusión general sostenida con evidencia insuficiente</td></tr>
+    <tr><td>Descuido de la tasa base</td><td>Ignorar la frecuencia previa de un fenómeno</td></tr>
+    <tr><td>Regresión a la media</td><td>Atribuir a una intervención lo que es fluctuación natural</td></tr>
+    <tr><td>Paradoja de Simpson</td><td>Una tendencia que se invierte al separar los grupos</td></tr>
+    <tr><td>Razonamiento circular</td><td>Usar la conclusión como premisa</td></tr>
+    <tr><td>Generalización apresurada</td><td>Extender un caso a toda una población</td></tr>
+    <tr><td>Analogía débil</td><td>Comparar dos cosas en aspectos que no son relevantes</td></tr>
+    <tr><td>Credibilidad de la fuente</td><td>Dar peso a una fuente sin evaluar sus rasgos verificables</td></tr>
+  </tbody>
+</table>
+
+<h3>Escena: lectura socrática</h3>
+
+<p>La app presenta una situación sintética (una decisión, noticia o propuesta con datos incompletos) o el <strong>material que tú pegues</strong> (una noticia, un informe o una propuesta real). Tu tarea:</p>
+
+<ol>
+  <li>Escribes tu <strong>lectura inicial</strong>: qué pasa, qué afirmación se evalúa y qué evidencia la sostiene.</li>
+  <li>La app revela <strong>seis marcos de lectura</strong> (económico, ético, jurídico, técnico, político y del afectado), cada uno con su versión más sólida y lo que no puede ver.</li>
+  <li>El entrenador comenta tu lectura: evidencia que usas, lo más sólido, la objeción más fuerte y un punto a revisar.</li>
+  <li>Escribes tu <strong>postura final</strong> y el entrenador te presenta la objeción más fuerte y una pregunta de cierre.</li>
+</ol>
+
+<p>Los marcos de valor nunca se ordenan ni se declara un ganador. El entrenador corrige errores de hecho y de razonamiento, no opiniones sobre valores.</p>
+
+<h3>Detective: caso por capas</h3>
+
+<p>Recibes un caso de investigación en tres capas. El caso declara desde el principio el criterio con el que se evalúa. En cada capa hay una falla oculta; al detectarla obtienes una <strong>clave</strong> (un número, un nombre o un umbral). La clave de la última capa corresponde a la verdad del caso.</p>
+
+<h2 id="proveedores">Proveedores y modelos de IA</h2>
+
+<p>La app toma sus proveedores, endpoints y catálogos de modelos de la carpeta <code>Modelo</code> del proyecto.</p>
+
+<table>
+  <thead><tr><th>Proveedor</th><th>Texto</th><th>Imágenes</th><th>API key</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Red Descartes</strong></td><td>GPT-5.4 Nano, Claude Haiku 5.5, Gemini, Qwen, Llama, MiMo, Perplexity, GPT-5.4 Mini, Nova…</td><td>zimage, flux, gptimage, klein, Flux 3, Recraft 4.1</td><td>No requerida</td></tr>
+    <tr><td><strong>Pollinations</strong></td><td>GPT-5.4 Nano, GPT-5.6-luna, Kimi K2.6, Grok 4.3, Mistral Small 3.2, Gemini Flash</td><td>zimage, krea, flux.2-pro, grok-imagine, ideogram, wan, gpt-image, klein, gptimage</td><td>Requerida</td></tr>
+    <tr><td><strong>OpenRouter</strong></td><td>DeepSeek V3 y V4, Gemini 2.5 Flash, GPT-5 Mini, Kimi K2.6, Llama 3.3, Minimax M3, Mistral 4 Small, Qwen 3.5, GLM 4.7, Enrutador libre</td><td>Gemini Flash Image, GPT Image, Klein, MAI, Grok, Recraft, Seedream, Flux.2</td><td>Requerida</td></tr>
+  </tbody>
+</table>
+
+<p>Puedes cambiar el modelo de texto y el de imagen desde la pantalla de configuración.</p>
+
+<p><strong>Endpoints utilizados:</strong></p>
+<ul>
+  <li>Red Descartes: <code>https://node.proyectodescartes.org/api/ia/text</code> e <code>/api/ia/image</code></li>
+  <li>Pollinations: <code>https://gen.pollinations.ai/v1/chat/completions</code> e imágenes en <code>https://enter.pollinations.ai/api/generate/image/</code></li>
+  <li>OpenRouter: <code>https://openrouter.ai/api/v1/chat/completions</code> (texto e imagen)</li>
+</ul>
+
+<h2 id="inicio-rapido">Inicio rápido</h2>
+
+<h3>Requisitos</h3>
+
+<ul>
+  <li>Un navegador moderno (Chrome, Edge, Firefox o Safari, versiones recientes).</li>
+  <li>Conexión a Internet.</li>
+  <li>Una API key de Pollinations u OpenRouter, si quieres usar esos proveedores. Red Descartes no requiere ninguna.</li>
+</ul>
+
+<h3>Ejecutar la aplicación</h3>
+
+<p>La forma más sencilla es servir la carpeta con un servidor local. Desde una terminal, dentro de la carpeta del proyecto:</p>
+
+<pre><code>python -m http.server 8000</code></pre>
+
+<p>Luego abre <a href="http://localhost:8000">http://localhost:8000</a> en el navegador.</p>
+
+<p>También puedes abrir <code>index.html</code> directamente con doble clic. Algunos navegadores bloquean las llamadas a las APIs desde archivos locales; si eso ocurre, usa el servidor local.</p>
+
+<h2 id="uso">Uso paso a paso</h2>
+
+<ol>
+  <li><strong>Elige el proveedor</strong> y el <strong>modelo de texto</strong>. Si usas Pollinations u OpenRouter, escribe tu API key y pulsa <strong>Validar</strong>.</li>
+  <li><strong>Elige si generas imágenes</strong> y el <strong>modelo de imagen</strong>.</li>
+  <li><strong>Elige un modo</strong>: Drill, Escena o Detective.</li>
+  <li><strong>Escribe el campo de estudio</strong>, por ejemplo <em>Salud pública</em>, <em>Economía</em> o <em>Educación</em>. En Escena también puedes pegar tu propio material.</li>
+  <li><strong>Elige el nivel</strong> (introductorio, estándar o avanzado) y, en Drill, el número de ítems.</li>
+  <li>Pulsa <strong>Empezar sesión</strong> y espera a que la IA genere el contenido.</li>
+</ol>
+
+<p>Durante la sesión, el botón <strong>Salir sin registrar</strong> te devuelve a la configuración sin guardar el resultado. El botón <strong>Descargar sesión (HTML)</strong> está disponible en todo momento.</p>
+
+<h2 id="descargar">Descargar una sesión</h2>
+
+<p>El botón <strong>Descargar sesión (HTML)</strong> genera un archivo <code>sesion-&lt;modo&gt;-&lt;fecha&gt;.html</code> que es una <strong>copia funcional</strong> de la sesión: se abre en cualquier navegador y funciona igual que la app.</p>
+
+<ul>
+  <li><strong>Interactiva:</strong> puedes elegir respuestas, pulsar <em>Comprobar</em>, ver el análisis, usar <em>Pista</em> (en drill), avanzar entre ítems o capas y ver el resultado final, igual que en la app.</li>
+  <li><strong>Autocontenida:</strong> el contenido y las imágenes van incrustados en el archivo (base64), así que no necesita el servidor ni la app para funcionar.</li>
+  <li><strong>Reiniciable:</strong> el botón <em>Reiniciar sesión</em> vuelve a empezar, de modo que puedes repetir el mismo caso las veces que quieras. La copia empieza sin respuestas previas.</li>
+  <li><strong>Escena con retroalimentación:</strong> el panel <em>Retroalimentación del entrenador</em> permite elegir proveedor y modelo. Red Descartes no requiere clave. Con Pollinations u OpenRouter, escribe tu propia API key en el panel; <strong>la key no se guarda en el archivo</strong>.</li>
+</ul>
+
+<p>Sin conexión, todo funciona salvo la retroalimentación del entrenador, que necesita acceso al proveedor elegido.</p>
+
+<blockquote>
+  <p>Si una imagen no se pudo obtener del proveedor al exportar, esa sesión se descarga sin ella y el resto del contenido sigue funcionando.</p>
+</blockquote>
+
+<h2 id="pasaporte">Pasaporte de aprendizaje</h2>
+
+<p>La pestaña <strong>Pasaporte</strong> guarda en tu navegador (<code>localStorage</code>) el historial de la práctica:</p>
+
+<ul>
+  <li><strong>Resumen</strong>: respuestas totales, porcentaje de aciertos y sesiones completadas.</li>
+  <li><strong>Patrones</strong>: a partir de tus últimos cinco fallos de drill, indica qué estructura aparece con más frecuencia.</li>
+  <li><strong>Estructuras</strong>: tabla con intentos, aciertos y porcentaje de acierto para cada una de las catorce estructuras.</li>
+  <li><strong>Últimas sesiones</strong>: lista con modo, fecha y resumen.</li>
+</ul>
+
+<p>Puedes borrar todo el pasaporte con el botón <strong>Borrar pasaporte</strong>. Los datos nunca salen de tu navegador, salvo las solicitudes necesarias para generar contenido.</p>
+
+<h2 id="privacidad">Gestión de API keys y privacidad</h2>
+
+<ul>
+  <li>Las API keys se guardan <strong>solo en el almacenamiento local de tu navegador</strong>. No se envían a ningún servidor de este proyecto, porque no existe tal servidor.</li>
+  <li>Las keys solo viajan al proveedor correspondiente, para validarlas y generar contenido.</li>
+  <li><strong>Validar</strong> comprueba la key contra el proveedor y la guarda si es válida.</li>
+  <li><strong>Borrar</strong> elimina la key del navegador (no la revoca en el proveedor; para eso usa el panel del proveedor).</li>
+  <li>Ten en cuenta que, con Pollinations, la key se incluye en la URL de cada imagen. Es el mismo mecanismo de la aplicación original. Si compartes la pantalla o el historial del navegador, revoca la key y crea una nueva.</li>
+  <li>Usa siempre un navegador de confianza y no compartas el equipo mientras tengas una key guardada.</li>
+</ul>
+
+<h2 id="estructura">Estructura del proyecto</h2>
+
+<pre><code>Gimnasio-Pensamiento-Critico/
+├── index.html      # Estructura de la aplicación
+├── styles.css      # Estilos (responsivos)
+├── app.js          # Lógica: modos, proveedores, pasaporte y descarga
+├── README.md       # Este documento (Markdown)
+└── README.html     # Este documento (HTML)</code></pre>
+
+<h2 id="tecnica">Arquitectura técnica</h2>
+
+<ul>
+  <li><strong>Frontend</strong>: HTML5, CSS3 y JavaScript vanilla (sin frameworks ni dependencias de construcción).</li>
+  <li><strong>Comunicación</strong>: <code>fetch</code> hacia las APIs REST de cada proveedor.</li>
+  <li><strong>Persistencia</strong>: <code>localStorage</code> para keys, preferencias de proveedor y pasaporte.</li>
+  <li><strong>Formato de datos</strong>: la IA responde en JSON; la app extrae el bloque JSON, lo valida y reintenta hasta tres veces si el formato no es correcto.</li>
+  <li><strong>Imágenes</strong>: Red Descartes y OpenRouter devuelven datos que se convierten a <code>data:</code> URL; Pollinations entrega una URL directa. Al exportar, las URLs se descargan y se incrustan en base64.</li>
+  <li><strong>Seguridad del DOM</strong>: todo el contenido generado por la IA se inserta con <code>textContent</code> o con escape HTML explícito (<code>escapar</code>), para evitar inyección de código.</li>
+</ul>
+
+<h3>Funciones principales (<code>app.js</code>)</h3>
+
+<table>
+  <thead><tr><th>Función</th><th>Propósito</th></tr></thead>
+  <tbody>
+    <tr><td><code>llamarTexto()</code></td><td>Envía el prompt al proveedor y modelo de texto seleccionados</td></tr>
+    <tr><td><code>pedirJSON()</code></td><td>Llama a la IA, extrae y valida el JSON, con reintentos</td></tr>
+    <tr><td><code>generarImagen()</code></td><td>Genera la imagen según el proveedor</td></tr>
+    <tr><td><code>iniciarDrill()</code>, <code>iniciarEscena()</code>, <code>iniciarDetective()</code></td><td>Crean cada tipo de sesión</td></tr>
+    <tr><td><code>renderDrill()</code>, <code>renderEscena()</code>, <code>renderDetective()</code></td><td>Dibujan cada modo en pantalla</td></tr>
+    <tr><td><code>prepararSesionExportable()</code></td><td>Reúne los datos de la sesión y descarga las imágenes</td></tr>
+    <tr><td><code>reproductorSesion()</code></td><td>Motor interactivo que se incrusta en el HTML descargado</td></tr>
+    <tr><td><code>construirHTMLFuncional()</code></td><td>Genera el documento HTML descargable</td></tr>
+    <tr><td><code>descargarSesion()</code></td><td>Crea el archivo y dispara la descarga</td></tr>
+    <tr><td><code>registrarIntento()</code>, <code>registrarSesion()</code></td><td>Escriben en el pasaporte</td></tr>
+    <tr><td><code>renderPasaporte()</code></td><td>Muestra estadísticas y patrones</td></tr>
+  </tbody>
+</table>
+
+<h2 id="problemas">Solución de problemas</h2>
+
+<h3>"No se pudo generar la sesión"</h3>
+<p>El proveedor no respondió o el modelo devolvió un formato inválido. Prueba con otro modelo o proveedor y revisa la consola del navegador (F12).</p>
+
+<h3>Error al validar la API key</h3>
+<p>Comprueba que la key esté completa y vigente. Si el error persiste, el navegador puede estar bloqueando la llamada: prueba con el servidor local descrito en <a href="#inicio-rapido">Inicio rápido</a>.</p>
+
+<h3>Las imágenes no aparecen</h3>
+<p>Desmarca y vuelve a marcar <em>Generar imágenes</em>, prueba otro modelo de imagen o revisa tu conexión. En la descarga, las imágenes que no pudieron obtenerse se omiten.</p>
+
+<h3>No veo el pasaporte</h3>
+<p>El pasaporte se guarda en el navegador en el que hiciste la práctica. Si cambias de navegador o de perfil, empezará vacío.</p>
+
+<h2 id="limitaciones">Limitaciones</h2>
+
+<ul>
+  <li>El contenido lo genera un modelo de IA y <strong>puede contener errores</strong>. En <em>drill</em>, la clave de respuesta la produce la misma IA y no está verificada por una persona. Trata la aplicación como un compañero de práctica, no como una fuente de verdad.</li>
+  <li>La calidad de los ítems depende del modelo elegido y del campo de estudio.</li>
+  <li>El pasaporte es local: no se sincroniza entre dispositivos.</li>
+  <li>Los modos de la app original que requieren packs verificados (<em>expedition</em>) no están incluidos.</li>
+  <li>Esta herramienta es de práctica. No garantiza mejoras en exámenes ni en decisiones profesionales, académicas, médicas, legales o financieras.</li>
+</ul>
+
+<h2 id="creditos">Créditos y licencia</h2>
+
+<ul>
+  <li><strong>Concepto original</strong>: Edward Cheng-I Wu, proyecto <a href="https://github.com/Imbad0202/critical-thinking-for-humans">critical-thinking-for-humans</a> (repositorio de GitHub del usuario <code>Imbad0202</code>), con licencia <strong>CC BY-NC 4.0</strong>.</li>
+  <li><strong>Diseño y desarrollo de esta aplicación</strong>: Juan Guillermo Rivera Berrío, con tecnología Claude Haiku 5.4.</li>
+  <li><strong>Proveedores de IA</strong>: Red Descartes, Pollinations y OpenRouter, según la carpeta <code>Modelo</code> del proyecto.</li>
+</ul>
+
+<p>Dado que la obra original está bajo <strong>CC BY-NC 4.0</strong>, cualquier uso o redistribución de esta aplicación debe mantener la atribución al autor original y ser <strong>no comercial</strong>.</p>
+
+<hr>
+
+<p class="pie"><em>Versión 1.0 · Para practicar el razonamiento; no sustituye la revisión crítica de cada persona.</em></p>
+
+</main>
+</div>
+
+</body>
+</html>

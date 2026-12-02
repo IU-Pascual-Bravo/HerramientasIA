@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gimnasio de Pensamiento Crítico</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">🏋️</span>
+      <div>
+        <h1>Gimnasio de Pensamiento Crítico</h1>
+        <p>La IA es el entrenador; tú haces el trabajo.</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn activo" data-vista="inicio">Entrenar</button>
+      <button class="nav-btn" data-vista="pasaporte">Pasaporte</button>
+    </nav>
+  </header>
+
+  <main class="contenedor">
+
+    <section id="vista-inicio" class="vista activa">
+
+      <div class="tarjeta">
+        <h2>1. Proveedor y modelos</h2>
+        <div class="grid-2">
+          <label>Proveedor de IA
+            <select id="proveedor">
+              <option value="free">Red Descartes (gratis)</option>
+              <option value="pollinations">Pollinations</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </label>
+          <label>Modelo de texto
+            <select id="modelo-texto"></select>
+          </label>
+        </div>
+        <p class="ayuda" id="ayuda-proveedor"></p>
+
+        <div id="campo-clave" class="campo-clave oculto">
+          <label>API key
+            <div class="fila">
+              <input type="password" id="clave" autocomplete="off">
+              <button type="button" class="boton-secundario compacto" id="btn-validar">Validar</button>
+              <button type="button" class="boton-texto" id="btn-borrar">Borrar</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="check"><input type="checkbox" id="usar-imagen" checked> Generar imágenes</label>
+          <label>Modelo de imagen
+            <select id="modelo-imagen"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>2. Elige un modo</h2>
+        <div class="modos">
+          <button class="modo-card activo" data-modo="drill">
+            <strong>Drill</strong>
+            <span>Juicio sobre argumentos. Comprometes tu respuesta antes de ver el análisis.</span>
+          </button>
+          <button class="modo-card" data-modo="escena">
+            <strong>Escena</strong>
+            <span>Una situación con seis marcos de lectura. Tu lectura, los marcos y tu defensa.</span>
+          </button>
+          <button class="modo-card" data-modo="detective">
+            <strong>Detective</strong>
+            <span>Un caso en tres capas. Cada falla detectada te entrega una clave para avanzar.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>3. Configura la sesión</h2>
+        <div class="grid-2">
+          <label>Campo de estudio
+            <input type="text" id="campo" placeholder="Ej: Salud pública, economía, educación">
+          </label>
+          <label>Nivel
+            <select id="nivel">
+              <option value="intro">Introductorio</option>
+              <option value="estandar" selected>Estándar</option>
+              <option value="avanzado">Avanzado</option>
+            </select>
+          </label>
+          <label id="grupo-numero">Número de ítems (drill)
+            <select id="numero">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+        </div>
+        <label id="grupo-material" class="oculto">Tu propio material (opcional, escena)
+          <textarea id="material" rows="4" placeholder="Pega una noticia, un informe o una propuesta. Si lo dejas vacío, la IA crea una escena sintética."></textarea>
+        </label>
+        <button id="btn-empezar" class="boton-principal">Empezar sesión</button>
+      </div>
+
+    </section>
+
+    <section id="vista-sesion" class="vista">
+      <div id="sesion"></div>
+    </section>
+
+    <section id="vista-pasaporte" class="vista">
+      <div id="pasaporte"></div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude Haiku 5.4, a partir de la propuesta de
+    Edward Cheng-I Wu en <a href="https://github.com/Imbad0202/critical-thinking-for-humans" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
