@@ -1,0 +1,14 @@
+Quiero diseñar una app con la siguientes características:
+
+1. Formato vertical (9:16)
+2. Hay tres carpetas: "Fondos", "Bolas" y "Jingles". En las dos primeras hay imágenes en formato png y en la tercera formato mp4
+3. Inicialmente, la app tiene el fondo Red.png de la carpeta "Fondos"
+4. También, al inicio, debe poner el jingle Red.mp4 de la carpeta "Jingles" al lado derecho del árbol, de tal forma que no tape ninguna parte del árbol
+5. Debe poner la bolas de la carpeta "Bolas" en forma aletaoria sobre el árbol sin tapar la estrella y evitar que se  sobrepongan; para ello, debe ajustar el tamaño de las bolas, de tal forma que todas tenga el mismo tamaño y sean estéticamente visibles
+6. Al pasar el puntero del ratón o el dedo, en dispositivos móviles, sobre una bola cualquiera, la app identifica de qué bola se trata, por ejemplo Col.png, y cambiará el jingle por el correspondiente a esa bola, que para el ejemplo sería Col.mp4 de la carpeta "Jingles". Si el Jingle no existe, pone por defecto Red.mp4
+7.  Al pasar el puntero del ratón o el dedo, en dispositivos móviles, sobre una bola cualquiera, la app identifica de qué bola se trata, por ejemplo Col.png, y cambiará el fondo por el correspondiente a esa bola, que para el ejemplo sería Col.png de la carpeta "Fondos". Si el fondo no existe, pone por defecto Red.png
+8. Ningún Jingle se reproducirá automáticamente; para ello, debe ir acompañado de botones "Play" y "Pause"
+9. Si el puntero del ratón o el dedo se retira a otra bola, automáticamente se detiene el Jingle que esté reproduciéndose
+9. Si el puntero del ratón o el dedo se retira a un lugar que no sea una bola, automáticamente se detiene el Jingle que esté reproduciéndose y se muestra el Jingle Red.mp4
+
+Dame el prompt que debo enviar a la IA para que genere esta app

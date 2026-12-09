@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Árbol de Navidad · Bolas y Jingles</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  /* Contenedor 9:16 centrado, máximo alto posible (escritorio) */
+  #app {
+    position: relative;
+    width: min(100vw, calc(100vh * 9 / 16));
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: #05070d;
+    touch-action: none;
+  }
+
+  /* Móvil: ocupa toda la pantalla */
+  @media (max-width: 700px) {
+    #app {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      aspect-ratio: auto;
+    }
+  }
+
+  /* Fondos: dos capas para hacer fundido cruzado */
+  .fondo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .fondo.visible { opacity: 1; }
+
+  /* Escenario: área de la imagen de fondo visible (mantiene la proporción de Red.png) */
+  #escenario {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  #guias {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Bolas */
+  .bola {
+    position: absolute;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    border-radius: 50%;
+    pointer-events: auto;
+    cursor: pointer;
+    transform: translate(-50%, -50%) scale(var(--escala, 1));
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+  .bola img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .bola.activa {
+    --escala: 2.5;
+    z-index: 2;
+    filter: brightness(1.3) drop-shadow(0 0 10px rgba(255, 230, 120, 0.9));
+  }
+  .bola.sin-imagen {
+    background: radial-gradient(circle at 35% 35%, #ffe2a0, #c0392b 60%, #6e1a13);
+  }
+  .bola.sin-imagen img { display: none; }
+
+  /* Reproductor de jingles */
+  #reproductor {
+    position: absolute;
+    z-index: 5;
+    transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    touch-action: none;
+  }
+  #jingle {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+    background: transparent;
+  }
+  /* Imagen del jingle en reposo (inicio y puntero fuera de las bolas) */
+  #jingle-reposo {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  #reproductor.en-reposo #jingle-reposo { display: block; }
+  #reproductor.en-reposo #jingle { display: none; }
+
+  /* Jingle oculto: deja de verse, pero el audio sigue sonando */
+  #reproductor.oculto {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Botones inferiores */
+  #barra {
+    position: absolute;
+    left: 50%;
+    bottom: 2%;
+    z-index: 7;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    max-width: 96%;
+  }
+  #barra button {
+    padding: 2px 10px;
+    font-size: clamp(11px, 1.6vmin, 13px);
+    font-weight: bold;
+    color: #fff;
+    background: #2e7d32;
+    border: 1px solid #ffe2a0;
+    border-radius: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #barra button:active { filter: brightness(0.85); }
+
+  /* Aviso al pasar sobre una bola */
+  #aviso {
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    z-index: 6;
+    transform: translateX(-50%);
+    max-width: 90%;
+    padding: 8px 14px;
+    background: rgba(10, 10, 20, 0.85);
+    color: #fff;
+    border: 1px solid #ffe2a0;
+    border-radius: 10px;
+    font-size: clamp(12px, 2vmin, 16px);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #aviso.visible { opacity: 1; }
+
+  /* Luces artificiales mientras suena un jingle */
+  #luces {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <img id="fondo-a" class="fondo visible" alt="" draggable="false">
+  <img id="fondo-b" class="fondo" alt="" draggable="false">
+
+  <div id="escenario"></div>
+
+  <canvas id="luces"></canvas>
+
+  <div id="reproductor">
+    <img id="jingle-reposo" alt="" draggable="false">
+    <video id="jingle" playsinline preload="metadata"></video>
+  </div>
+
+  <div id="aviso">Haz clic para reproducir o pausar el jingle navideño</div>
+
+  <div id="barra">
+    <button id="btnOcultar" type="button">Ocultar Jingle</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN
+   ===================================================================== */
+
+// Lista de bolas: nombres de los archivos SIN extensión.
+// Bolas/<nombre>.png, Fondos/<nombre>.png y Jingles/<nombre>.mp3
+const BOLAS = ["Ale", "Est", "Jen", "Jua", "Jul", "Kar", "Lil", "Lin", "Mon", "San", "Vic", "Wil", "Yec"];
+
+const FONDO_DEFECTO = "Red";    // Fondos/Red.png
+const JINGLE_DEFECTO = "Red";   // Jingles/Red.mp3
+const REFERENCIA_DEFECTO = { w: 1080, h: 1920 }; // Se usa si falta Fondos/Red.png
+
+// Zona del árbol: triángulo en % de la imagen Fondos/Red.png (x = ancho, y = alto)
+const ARBOL = {
+  apice:   { x: 18, y: 13 },
+  baseIzq: { x: 2,  y: 80 },
+  baseDer: { x: 60, y: 80 },
+};
+
+// Zona de la estrella: centro en % y radio en % del ANCHO de la imagen
+const ESTRELLA = { x: 18, y: 9, radio: 6 };
+
+// Reproductor del jingle: esquina superior izquierda y tamaño, en % de la imagen
+const REPRODUCTOR = { x: 45, y: 5, ancho: 55, alto: 46 };
+
+// Tamaño de las bolas: diámetro en % del ANCHO de la imagen
+const DIAMETRO_MAX = 12;
+const DIAMETRO_MIN = 4;
+const PASO_DIAMETRO = 0.2;
+
+// Márgenes: entre bolas y con los bordes/estrella/reproductor (en % del ancho)
+const MARGEN_BOLAS = 0.6;
+const MARGEN_ZONAS = 0.5;
+
+const FACTOR_AMPLIACION_JINGLE = 1.5;  // El jingle crece un 50 % al pasar el puntero
+
+// Luces artificiales mientras suena un jingle
+const LUCES = {
+  cantidad: 60,                      // Cantidad de luces en pantalla
+  radioMin: 1.5,                     // Radio del núcleo, en px
+  radioMax: 3.5,
+  halo: 4.5,                         // Tamaño del resplandor (múltiplo del radio)
+  derivaVelocidad: 0.6,              // Deriva suave, en % de la altura por segundo
+  parpadeoMin: 0.8,                  // Velocidad de parpadeo (ciclos por segundo)
+  parpadeoMax: 2.2,
+  opacidadMin: 0.35,                 // Brillo mínimo durante el parpadeo
+  colores: ['#ff3b30', '#ffd60a', '#34c759', '#0a84ff', '#ff2d95', '#ffffff'],
+};
+
+const INTENTOS_POR_BOLA = 500;  // Muestreos aleatorios por bola y tamaño
+const MOSTRAR_GUIAS = false;    // true = dibuja las zonas para ajustarlas
+
+/* =====================================================================
+   REFERENCIAS Y ESTADO
+   ===================================================================== */
+
+const app = document.getElementById('app');
+const capas = [document.getElementById('fondo-a'), document.getElementById('fondo-b')];
+const escenario = document.getElementById('escenario');
+const reproductor = document.getElementById('reproductor');
+const canvasLuces = document.getElementById('luces');
+const ctxLuces = canvasLuces.getContext('2d');
+const video = document.getElementById('jingle');
+const imagenReposo = document.getElementById('jingle-reposo');
+const aviso = document.getElementById('aviso');
+const btnOcultar = document.getElementById('btnOcultar');
+
+let ref = { ...REFERENCIA_DEFECTO };  // Dimensiones naturales de Fondos/Red.png
+let capaActiva = 0;
+let tokenFondo = 0;
+let indiceActivo = null;
+let rutaJingleActual = '';
+let temporizador = null;
+let ampliado = false;
+let imagenReposoDisponible = false;
+let baseReproductor = { x: 0, y: 0, w: 0, h: 0 };
+let luces = [];
+let animacionLuces = null;
+let ultimoFotograma = 0;
+const cacheImagenes = new Map();
+const videosPrecargados = [];
+
+/* =====================================================================
+   UTILIDADES (rutas y precarga)
+   ===================================================================== */
+
+const rutaJingle = n => `Jingles/${encodeURIComponent(n)}.mp3`;
+
+// Extensiones de imagen probadas en orden de preferencia
+const EXTENSIONES_IMAGEN = ['png', 'jpeg', 'jpg'];
+
+/** Carga una imagen una sola vez. Resuelve el <img> o null si no existe. */
+function cargarImagen(src) {
+  if (!cacheImagenes.has(src)) {
+    cacheImagenes.set(src, new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    }));
+  }
+  return cacheImagenes.get(src);
+}
+
+/**
+ * Busca la primera imagen existente para <carpeta>/<nombre> probando .png, .jpeg y .jpg.
+ * Devuelve la ruta encontrada (ya cacheada) o null si no existe ninguna, de modo que
+ * los archivos guardados como .jpeg/.jpg funcionan aunque se espere un .png.
+ */
+async function resolverImagen(carpeta, nombre) {
+  const base = `${carpeta}/${encodeURIComponent(nombre)}`;
+  for (const ext of EXTENSIONES_IMAGEN) {
+    const src = `${base}.${ext}`;
+    if (await cargarImagen(src)) return src;
+  }
+  return null;
+}
+
+const resolverFondo = nombre => resolverImagen('Fondos', nombre);
+const resolverBola = nombre => resolverImagen('Bolas', nombre);
+
+/** Precarga los jingles con preload="metadata" (fuera del DOM). */
+function precargarVideos() {
+  BOLAS.forEach(nombre => {
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.src = rutaJingle(nombre);
+    videosPrecargados.push(v);
+  });
+}
+
+/* =====================================================================
+   ESCENARIO (la imagen de referencia se ajusta como object-fit: cover)
+   ===================================================================== */
+
+/** Calcula el área visible de la imagen y coloca escenario y reproductor. */
+function ajustarEscenario() {
+  const cw = app.clientWidth;
+  const ch = app.clientHeight;
+  const escala = Math.max(cw / ref.w, ch / ref.h);
+  const sw = ref.w * escala;
+  const sh = ref.h * escala;
+  const ox = (cw - sw) / 2;
+  const oy = (ch - sh) / 2;
+
+  Object.assign(escenario.style, {
+    left: ox + 'px', top: oy + 'px', width: sw + 'px', height: sh + 'px',
+  });
+
+  // Reproductor: posición base en % del escenario
+  baseReproductor = {
+    x: ox + REPRODUCTOR.x / 100 * sw,
+    y: oy + REPRODUCTOR.y / 100 * sh,
+    w: REPRODUCTOR.ancho / 100 * sw,
+    h: REPRODUCTOR.alto / 100 * sh,
+  };
+  colocarReproductor();
+}
+
+/** Coloca el reproductor; si está ampliado, crece desde su centro y se mantiene dentro de la app. */
+function colocarReproductor() {
+  const cw = app.clientWidth;
+  const ch = app.clientHeight;
+  const f = ampliado ? FACTOR_AMPLIACION_JINGLE : 1;
+  const w = baseReproductor.w * f;
+  const h = baseReproductor.h * f;
+  const cx = baseReproductor.x + baseReproductor.w / 2;
+  const cy = baseReproductor.y + baseReproductor.h / 2;
+  const px = Math.min(Math.max(cx - w / 2, 0), Math.max(cw - w, 0));
+  const py = Math.min(Math.max(cy - h / 2, 0), Math.max(ch - h, 0));
+  Object.assign(reproductor.style, {
+    left: px + 'px', top: py + 'px', width: w + 'px', height: h + 'px',
+  });
+}
+
+/** Amplía o reduce el reproductor según el puntero esté sobre él. */
+function establecerAmpliado(valor) {
+  if (ampliado === valor) return;
+  ampliado = valor;
+  colocarReproductor();
+}
+
+/** Dibuja las zonas (solo si MOSTRAR_GUIAS es true). */
+function crearGuias() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.id = 'guias';
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const pts = [ARBOL.apice, ARBOL.baseDer, ARBOL.baseIzq].map(p => `${p.x},${p.y}`).join(' ');
+  svg.innerHTML = `
+    <polygon points="${pts}" fill="rgba(0,255,0,.15)" stroke="lime" stroke-width=".3"/>
+    <ellipse cx="${ESTRELLA.x}" cy="${ESTRELLA.y}" rx="${ESTRELLA.radio}"
+      ry="${ESTRELLA.radio * ref.w / ref.h}" fill="none" stroke="yellow" stroke-width=".3"/>
+    <rect x="${REPRODUCTOR.x}" y="${REPRODUCTOR.y}" width="${REPRODUCTOR.ancho}"
+      height="${REPRODUCTOR.alto}" fill="none" stroke="red" stroke-width=".3"/>`;
+  escenario.prepend(svg);
+}
+
+/* =====================================================================
+   COLOCACIÓN DE BOLAS
+   Todo el cálculo se hace en píxeles de la imagen de referencia.
+   ===================================================================== */
+
+function cruz(o, a, b) {
+  return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+}
+
+/** Geometría de las zonas en píxeles de la imagen de referencia. */
+function geometria() {
+  const { w, h } = ref;
+  const aPx = p => ({ x: p.x / 100 * w, y: p.y / 100 * h });
+  const v = [ARBOL.apice, ARBOL.baseDer, ARBOL.baseIzq].map(aPx);
+  const bordes = [[v[0], v[1]], [v[1], v[2]], [v[2], v[0]]].map(([a, b]) => ({
+    a, b, len: Math.hypot(b.x - a.x, b.y - a.y),
+  }));
+  return {
+    w,
+    v,
+    bordes,
+    signo: Math.sign(cruz(v[0], v[1], v[2])),
+    est: { ...aPx(ESTRELLA), r: ESTRELLA.radio / 100 * w },
+    jug: {
+      x: REPRODUCTOR.x / 100 * w,
+      y: REPRODUCTOR.y / 100 * h,
+      w: REPRODUCTOR.ancho / 100 * w,
+      h: REPRODUCTOR.alto / 100 * h,
+    },
+    margenBolas: MARGEN_BOLAS / 100 * w,
+    margenZonas: MARGEN_ZONAS / 100 * w,
+  };
+}
+
+/** Comprueba si una bola de radio r en (x, y) cumple todas las reglas. */
+function posicionValida(x, y, r, g, colocadas) {
+  // Dentro del árbol, con margen a cada lado del triángulo
+  for (const { a, b, len } of g.bordes) {
+    const distancia = g.signo * ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x)) / len;
+    if (distancia < r + g.margenZonas) return false;
+  }
+  // Fuera de la estrella
+  if (Math.hypot(x - g.est.x, y - g.est.y) < r + g.est.r + g.margenZonas) return false;
+  // Fuera del reproductor
+  const dx = Math.max(g.jug.x - x, 0, x - (g.jug.x + g.jug.w));
+  const dy = Math.max(g.jug.y - y, 0, y - (g.jug.y + g.jug.h));
+  if (Math.hypot(dx, dy) < r + g.margenZonas) return false;
+  // Sin superponerse con otras bolas
+  const separacion = 2 * r + g.margenBolas;
+  return colocadas.every(c => Math.hypot(x - c.x, y - c.y) >= separacion);
+}
+
+/**
+ * Busca el diámetro más grande que permite colocar todas las bolas.
+ * Prueba de MAX a MIN; en cada tamaño muestrea posiciones al azar.
+ */
+function calcularDisposicion() {
+  const g = geometria();
+  const xs = g.v.map(p => p.x);
+  const ys = g.v.map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pasos = Math.round((DIAMETRO_MAX - DIAMETRO_MIN) / PASO_DIAMETRO);
+  let ultimo = null;
+
+  for (let k = 0; k <= pasos; k++) {
+    const diametro = (DIAMETRO_MAX - k * PASO_DIAMETRO) / 100 * g.w;
+    const r = diametro / 2;
+    const colocadas = [];
+
+    for (let i = 0; i < BOLAS.length; i++) {
+      let hueco = null;
+      for (let t = 0; t < INTENTOS_POR_BOLA && !hueco; t++) {
+        const x = x0 + Math.random() * (x1 - x0);
+        const y = y0 + Math.random() * (y1 - y0);
+        if (posicionValida(x, y, r, g, colocadas)) hueco = { x, y };
+      }
+      if (!hueco) break;
+      colocadas.push({ indice: i, x: hueco.x, y: hueco.y });
+    }
+
+    ultimo = { diametro, colocadas };
+    if (colocadas.length === BOLAS.length) return ultimo;
+  }
+
+  console.warn('No caben todas las bolas incluso con el diámetro mínimo.');
+  return ultimo;
+}
+
+let tokenBolas = 0;
+
+/** Genera las bolas en el DOM con la disposición calculada. */
+async function colocarBolas() {
+  const token = ++tokenBolas;
+  const { diametro, colocadas } = calcularDisposicion();
+
+  // Resuelve la imagen de cada bola admitiendo .png, .jpeg o .jpg
+  const rutas = await Promise.all(colocadas.map(c => resolverBola(BOLAS[c.indice])));
+  if (token !== tokenBolas) return;  // Se recalculó de nuevo mientras cargaba
+
+  escenario.querySelectorAll('.bola').forEach(b => b.remove());
+
+  const pctX = v => v / ref.w * 100;
+  const pctY = v => v / ref.h * 100;
+  const frag = document.createDocumentFragment();
+
+  colocadas.forEach((c, i) => {
+    const nombre = BOLAS[c.indice];
+    const bola = document.createElement('div');
+    bola.className = 'bola';
+    bola.dataset.indice = c.indice;
+    bola.style.left = pctX(c.x) + '%';
+    bola.style.top = pctY(c.y) + '%';
+    bola.style.width = pctX(diametro) + '%';
+
+    const ruta = rutas[i];
+    if (ruta) {
+      const img = new Image();
+      img.src = ruta;
+      img.alt = nombre;
+      img.draggable = false;
+      bola.appendChild(img);
+    } else {
+      bola.classList.add('sin-imagen');
+    }
+
+    bola.addEventListener('pointerenter', () => activarBola(c.indice));
+    bola.addEventListener('click', () => {
+      activarBola(c.indice);
+      alternarJingle();
+    });
+    frag.appendChild(bola);
+  });
+
+  escenario.appendChild(frag);
+  actualizarResaltado();
+}
+
+/** Recalcula todo el diseño (escala, reproductor y distribución de bolas). */
+function recalcular() {
+  ajustarEscenario();
+  colocarBolas();
+}
+
+function programarRecalculo() {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(recalcular, 200);
+}
+
+/* =====================================================================
+   REPRODUCTOR DE JINGLES
+   ===================================================================== */
+
+/** Muestra la imagen Jingles/Red.png cuando no hay ninguna bola activa. */
+function actualizarReposo() {
+  reproductor.classList.toggle('en-reposo', imagenReposoDisponible && indiceActivo === null);
+}
+
+function cargarJingle(nombre) {
+  rutaJingleActual = rutaJingle(nombre);
+  video.src = rutaJingleActual;  // Nunca se reproduce solo (sin autoplay)
+}
+
+/* =====================================================================
+   LUCES ARTIFICIALES (mientras suena el jingle)
+   ===================================================================== */
+
+function redimensionarLuces() {
+  const dpr = window.devicePixelRatio || 1;
+  canvasLuces.width = app.clientWidth * dpr;
+  canvasLuces.height = app.clientHeight * dpr;
+  ctxLuces.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+/** Crea una luz artificial: color festivo, tamaño, brillo y deriva propios. */
+function crearLuz(enAlgunPunto) {
+  const r = LUCES.radioMin + Math.random() * (LUCES.radioMax - LUCES.radioMin);
+  const v = LUCES.derivaVelocidad / 100 * app.clientHeight;
+  const angulo = Math.random() * Math.PI * 2;
+  return {
+    x: Math.random() * app.clientWidth,
+    y: enAlgunPunto ? Math.random() * app.clientHeight : -LUCES.halo * r,
+    r,
+    vx: Math.cos(angulo) * v,
+    vy: Math.sin(angulo) * v,
+    color: LUCES.colores[(Math.random() * LUCES.colores.length) | 0],
+    fase: Math.random() * Math.PI * 2,
+    parpadeo: LUCES.parpadeoMin + Math.random() * (LUCES.parpadeoMax - LUCES.parpadeoMin),
+  };
+}
+
+function dibujarLuces(t) {
+  if (video.paused || video.ended) {
+    detenerLuces();
+    return;
+  }
+  const dt = Math.min((t - ultimoFotograma) / 1000, 0.1);
+  ultimoFotograma = t;
+  const cw = app.clientWidth;
+  const ch = app.clientHeight;
+
+  ctxLuces.clearRect(0, 0, cw, ch);
+  ctxLuces.globalCompositeOperation = 'lighter';  // Las luces se suman (resplandor)
+
+  luces.forEach(l => {
+    // Deriva suave; al salir por un borde reaparece por el opuesto
+    l.x += l.vx * dt;
+    l.y += l.vy * dt;
+    if (l.x < -20) l.x = cw + 20; else if (l.x > cw + 20) l.x = -20;
+    if (l.y < -20) l.y = ch + 20; else if (l.y > ch + 20) l.y = -20;
+
+    // Parpadeo individual entre opacidadMin y 1
+    const brillo = LUCES.opacidadMin + (1 - LUCES.opacidadMin) *
+      (0.5 + 0.5 * Math.sin(t / 1000 * l.parpadeo * Math.PI * 2 + l.fase));
+
+    // Halo: degradado del color de la luz hacia transparente
+    const halo = l.r * LUCES.halo;
+    const grad = ctxLuces.createRadialGradient(l.x, l.y, 0, l.x, l.y, halo);
+    grad.addColorStop(0, l.color);
+    grad.addColorStop(0.35, l.color);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctxLuces.globalAlpha = brillo * 0.55;
+    ctxLuces.beginPath();
+    ctxLuces.arc(l.x, l.y, halo, 0, Math.PI * 2);
+    ctxLuces.fillStyle = grad;
+    ctxLuces.fill();
+
+    // Núcleo blanco brillante
+    ctxLuces.globalAlpha = brillo;
+    ctxLuces.beginPath();
+    ctxLuces.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+    ctxLuces.fillStyle = '#ffffff';
+    ctxLuces.fill();
+  });
+
+  ctxLuces.globalAlpha = 1;
+  ctxLuces.globalCompositeOperation = 'source-over';
+  animacionLuces = requestAnimationFrame(dibujarLuces);
+}
+
+function iniciarLuces() {
+  if (animacionLuces || video.paused) return;
+  if (luces.length === 0) {
+    luces = Array.from({ length: LUCES.cantidad }, () => crearLuz(true));
+  }
+  ultimoFotograma = performance.now();
+  animacionLuces = requestAnimationFrame(dibujarLuces);
+}
+
+function detenerLuces() {
+  cancelAnimationFrame(animacionLuces);
+  animacionLuces = null;
+  ctxLuces.clearRect(0, 0, app.clientWidth, app.clientHeight);
+}
+
+video.addEventListener('playing', iniciarLuces);
+video.addEventListener('pause', detenerLuces);
+video.addEventListener('ended', detenerLuces);
+
+/** Si falla la carga del jingle, usa el de por defecto. */
+video.addEventListener('error', () => {
+  const ruta = rutaJingle(JINGLE_DEFECTO);
+  // Ignora errores de un archivo que ya no es el pedido
+  if (video.getAttribute('src') !== rutaJingleActual || rutaJingleActual === ruta) return;
+  rutaJingleActual = ruta;
+  video.src = ruta;
+});
+
+function pausarJingle() {
+  video.pause();
+  video.currentTime = 0;
+}
+
+/** Reproduce o pausa el jingle activo (clic en una bola). */
+function alternarJingle() {
+  if (video.paused) video.play().catch(() => {});
+  else video.pause();
+}
+
+/* =====================================================================
+   FONDOS (fundido entre dos capas)
+   ===================================================================== */
+
+async function cambiarFondo(nombre) {
+  const token = ++tokenFondo;
+
+  let ruta = await resolverFondo(nombre);
+  if (!ruta) ruta = await resolverFondo(FONDO_DEFECTO);
+  if (!ruta) return;
+  if (token !== tokenFondo) return;  // Llegó otra petición más reciente
+
+  const entrante = capas[1 - capaActiva];
+  const saliente = capas[capaActiva];
+  entrante.src = ruta;
+  entrante.classList.add('visible');
+  saliente.classList.remove('visible');
+  capaActiva = 1 - capaActiva;
+}
+
+/* =====================================================================
+   RESALTADO Y ESTADO DE BOLAS
+   ===================================================================== */
+
+function actualizarResaltado() {
+  escenario.querySelectorAll('.bola').forEach(b => {
+    b.classList.toggle('activa', Number(b.dataset.indice) === indiceActivo);
+  });
+}
+
+function activarBola(indice) {
+  if (indice === indiceActivo) return;
+  indiceActivo = indice;
+  actualizarResaltado();
+  pausarJingle();
+  cambiarFondo(BOLAS[indice]);
+  cargarJingle(BOLAS[indice]);
+  actualizarReposo();
+}
+
+function desactivarBola() {
+  if (indiceActivo === null) return;
+  indiceActivo = null;
+  actualizarResaltado();
+  pausarJingle();
+  cambiarFondo(FONDO_DEFECTO);
+  cargarJingle(JINGLE_DEFECTO);
+  actualizarReposo();
+}
+
+/* =====================================================================
+   EVENTOS (ratón y táctil con Pointer Events)
+   ===================================================================== */
+
+/** Identifica lo que hay bajo el puntero o el dedo y actúa en consecuencia. */
+function manejarPuntero(e) {
+  const bajo = document.elementFromPoint(e.clientX, e.clientY);
+  const bola = bajo && bajo.closest('.bola');
+  const sobreJingle = !!(bajo && bajo.closest('#reproductor'));
+
+  // El pergamino/jingle solo se amplía mientras el puntero o el dedo está sobre él.
+  establecerAmpliado(sobreJingle);
+
+  if (bola) {
+    activarBola(Number(bola.dataset.indice));
+    aviso.classList.add('visible');
+  } else {
+    // Al retirar el puntero o el dedo de la bola hacia cualquier zona que no sea
+    // una bola (fondo, reproductor o barra), se detiene el jingle que sonaba.
+    desactivarBola();
+    aviso.classList.remove('visible');
+  }
+}
+
+app.addEventListener('pointermove', manejarPuntero);
+app.addEventListener('pointerdown', manejarPuntero);
+// En táctil, al levantar el dedo deja de estar sobre el pergamino: vuelve a su tamaño.
+app.addEventListener('pointerup', e => {
+  if (e.pointerType !== 'mouse') establecerAmpliado(false);
+});
+app.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse') {
+    establecerAmpliado(false);
+    desactivarBola();
+    aviso.classList.remove('visible');
+  }
+});
+
+// Evita zoom por gesto y pellizco
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+
+window.addEventListener('resize', programarRecalculo);
+window.addEventListener('orientationchange', programarRecalculo);
+window.addEventListener('resize', redimensionarLuces);
+window.addEventListener('orientationchange', redimensionarLuces);
+
+/* =====================================================================
+   BOTONES
+   ===================================================================== */
+
+btnOcultar.addEventListener('click', () => {
+  const oculto = !reproductor.classList.contains('oculto');
+  reproductor.classList.toggle('oculto', oculto);
+  btnOcultar.textContent = oculto ? 'Mostrar Jingle' : 'Ocultar Jingle';
+});
+
+
+
+/* =====================================================================
+   INICIO
+   ===================================================================== */
+
+async function iniciar() {
+  const rutaRef = await resolverFondo(FONDO_DEFECTO);
+  if (rutaRef) {
+    const imgRef = await cargarImagen(rutaRef);
+    ref = { w: imgRef.naturalWidth, h: imgRef.naturalHeight };
+    capas[0].src = rutaRef;
+  }
+
+  BOLAS.forEach(nombre => {
+    resolverFondo(nombre);
+    resolverBola(nombre);
+  });
+  precargarVideos();
+
+  if (MOSTRAR_GUIAS) crearGuias();
+  redimensionarLuces();
+
+  const rutaReposo = await resolverImagen('Jingles', JINGLE_DEFECTO);
+  if (rutaReposo) {
+    imagenReposo.src = rutaReposo;
+    imagenReposoDisponible = true;
+  }
+  cargarJingle(JINGLE_DEFECTO);
+  actualizarReposo();
+  recalcular();
+}
+
+iniciar();
+</script>
+</body>
+</html>

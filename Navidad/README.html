@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README · Árbol de Navidad · Bolas y Jingles</title>
+<style>
+  body {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    color: #1f2328;
+  }
+  h1, h2 { border-bottom: 1px solid #d0d7de; padding-bottom: .3em; }
+  code {
+    background: #f3f4f6;
+    padding: .15em .4em;
+    border-radius: 6px;
+    font-family: Consolas, "Courier New", monospace;
+  }
+  pre {
+    background: #f6f8fa;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #d0d7de; padding: 8px 10px; text-align: left; }
+  th { background: #f6f8fa; }
+</style>
+</head>
+<body>
+
+<h1>Árbol de Navidad · Bolas y Jingles</h1>
+
+<p>Aplicación web de una sola página (<code>index.html</code>) con HTML5, CSS y JavaScript puro, sin librerías externas. Muestra un árbol de Navidad con bolas de países; al pasar el puntero o el dedo sobre una bola, cambia el fondo y el jingle correspondiente.</p>
+
+<h2>Estructura de archivos</h2>
+<pre><code>Navidad/
+├── index.html      ← la aplicación
+├── README.md       ← este documento
+├── Fondos/         ← imágenes .png (Red.png es el fondo inicial)
+├── Bolas/          ← imágenes .png de las bolas
+└── Jingles/        ← videos .mp4 (Red.mp4 es el jingle inicial)</code></pre>
+
+<p>Cada bola usa tres archivos con el mismo nombre:</p>
+<table>
+  <tr><th>Archivo</th><th>Uso</th><th>Si falta</th></tr>
+  <tr><td><code>Bolas/&lt;nombre&gt;.png</code></td><td>Imagen de la bola</td><td>Se dibuja un círculo rojo</td></tr>
+  <tr><td><code>Fondos/&lt;nombre&gt;.png</code></td><td>Fondo al pasar sobre la bola</td><td>Se usa <code>Fondos/Red.png</code></td></tr>
+  <tr><td><code>Jingles/&lt;nombre&gt;.mp4</code></td><td>Jingle al pasar sobre la bola</td><td>Se usa <code>Jingles/Red.mp4</code></td></tr>
+</table>
+
+<h2>Cómo abrir la aplicación</h2>
+<p><strong>Opción 1 (sin terminal):</strong> haz doble clic en <code>index.html</code>.</p>
+<p><strong>Opción 2 (con servidor local):</strong> si algún video no carga al abrir el archivo directamente, abre una terminal en la carpeta del proyecto y ejecuta:</p>
+<pre><code>python -m http.server 8000</code></pre>
+<p>Después entra en <code>http://localhost:8000</code>. Los mensajes <code>404</code> de <code>/health</code> o <code>favicon.ico</code> en la terminal vienen del navegador o de otra herramienta. La aplicación no los necesita y no afectan a su funcionamiento.</p>
+
+<h2>Cómo actualizar la lista de bolas</h2>
+<p>La página no puede leer el contenido de una carpeta, así que la lista de bolas está en un arreglo al inicio de <code>index.html</code>, en la sección <strong>CONFIGURACIÓN</strong>:</p>
+<pre><code>const BOLAS = ["Red", "Col", "Ven", "Arg", "Bol", "Chi", "Cub", "Ecu", "Esp", "Gua",
+               "Hon", "Mex", "PAN", "Par", "PRi", "RDo", "Sal", "Uru", "Usa", "Vie"];</code></pre>
+<p>Para agregar o quitar una bola:</p>
+<ol>
+  <li>Escribe el nombre <strong>sin extensión</strong>, entre comillas y separado por comas.</li>
+  <li>Coloca los archivos <code>Bolas/&lt;nombre&gt;.png</code>, <code>Fondos/&lt;nombre&gt;.png</code> y <code>Jingles/&lt;nombre&gt;.mp4</code>.</li>
+  <li>Guarda el archivo y recarga la página (F5).</li>
+</ol>
+<p>Los nombres deben coincidir exactamente con los archivos, incluidas mayúsculas y minúsculas (<code>PAN.png</code>, no <code>Pan.png</code>).</p>
+
+<h2>Comportamiento</h2>
+<ul>
+  <li><strong>Formato:</strong> contenedor 9:16 centrado que ocupa el máximo alto posible en escritorio y toda la pantalla en móvil. Se reescala al cambiar el tamaño de la ventana o la orientación.</li>
+  <li><strong>Fondo inicial:</strong> <code>Fondos/Red.png</code>, ajustado con <code>object-fit: cover</code>.</li>
+  <li><strong>Jingle inicial:</strong> <code>Jingles/Red.mp4</code> a la derecha del árbol, sin recuadro ni título. No se reproduce solo.</li>
+  <li><strong>Bolas:</strong> todas tienen el mismo diámetro, no se superponen, no tapan la estrella, no salen del árbol y no invaden el jingle. El tamaño se calcula automáticamente: es el mayor que permite colocarlas todas, dentro de un rango mínimo y máximo.</li>
+  <li><strong>Pasar el puntero o el dedo sobre una bola:</strong>
+    <ul>
+      <li>La bola se agranda 2.5 veces su tamaño para verla mejor.</li>
+      <li>Aparece el mensaje "Haz clic para reproducir o pausar el jingle navideño".</li>
+      <li>Cambia el fondo a <code>Fondos/&lt;nombre&gt;.png</code> (con fundido) y carga el jingle <code>Jingles/&lt;nombre&gt;.mp4</code>, sin reproducirlo.</li>
+      <li>Si al pasar a otra bola el jingle estaba sonando, se detiene y vuelve al inicio.</li>
+    </ul>
+  </li>
+  <li><strong>Clic (o toque) en una bola:</strong> reproduce el jingle si está pausado y lo pausa si está sonando. Además, el jingle se amplía un 50 %.</li>
+  <li><strong>Pasar el puntero o el dedo sobre el jingle:</strong> se amplía un 50 % para verlo mejor. Si se sale de la pantalla, se desplaza para no recortarse.</li>
+  <li><strong>Salir de las bolas hacia un espacio vacío:</strong> se detiene el jingle, el fondo vuelve a <code>Red.png</code>, se muestra <code>Red.mp4</code> listo para reproducir y el jingle vuelve a su tamaño normal.</li>
+  <li><strong>Táctil:</strong> la app usa Pointer Events y <code>touch-action: none</code>, así que el deslizamiento no hace scroll ni zoom.</li>
+</ul>
+
+<h2>Ajustar las zonas a tu imagen</h2>
+<p>Todas las medidas están en porcentajes de <code>Fondos/Red.png</code>, en la sección <strong>CONFIGURACIÓN</strong> de <code>index.html</code>:</p>
+<table>
+  <tr><th>Constante</th><th>Qué define</th></tr>
+  <tr><td><code>ARBOL</code></td><td>Triángulo donde van las bolas: <code>apice</code>, <code>baseIzq</code> y <code>baseDer</code>.</td></tr>
+  <tr><td><code>ESTRELLA</code></td><td>Centro (<code>x</code>, <code>y</code>) y <code>radio</code> de la estrella. El radio se mide en % del ancho.</td></tr>
+  <tr><td><code>REPRODUCTOR</code></td><td>Esquina superior izquierda (<code>x</code>, <code>y</code>) y tamaño (<code>ancho</code>, <code>alto</code>) del jingle.</td></tr>
+  <tr><td><code>FACTOR_AMPLIACION_JINGLE</code></td><td>Cuánto crece el jingle al hacer clic en una bola o al pasar el puntero sobre él (1.5 = 50 %).</td></tr>
+  <tr><td><code>DIAMETRO_MAX</code> / <code>DIAMETRO_MIN</code></td><td>Tamaño máximo y mínimo de las bolas, en % del ancho.</td></tr>
+  <tr><td><code>MARGEN_BOLAS</code> / <code>MARGEN_ZONAS</code></td><td>Separación entre bolas y con los bordes, la estrella y el jingle.</td></tr>
+  <tr><td><code>MOSTRAR_GUIAS</code></td><td>Si es <code>true</code>, dibuja las zonas sobre la imagen para ajustarlas.</td></tr>
+</table>
+<p><strong>Consejo:</strong> pon <code>MOSTRAR_GUIAS = true</code>, recarga, ajusta los valores hasta que el triángulo (verde), la estrella (amarillo) y el jingle (rojo) coincidan con tu imagen, y vuelve a poner <code>false</code>.</p>
+<p>Si las bolas no caben, reduce <code>DIAMETRO_MIN</code> o <code>MARGEN_BOLAS</code>. Todos los fondos deben tener la misma composición que <code>Red.png</code> para que el árbol no cambie de sitio.</p>
+
+</body>
+</html>

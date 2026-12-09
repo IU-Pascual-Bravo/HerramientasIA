@@ -1,0 +1,44 @@
+Actúa como desarrollador web senior. Diseña una aplicación web en un único archivo index.html (HTML5, CSS y JavaScript puro, sin librerías externas), con interfaz en español, que cumpla EXACTAMENTE lo siguiente:
+
+ESTRUCTURA DE ARCHIVOS
+- index.html (la app)
+- Fondos/  → imágenes .png (por ejemplo Red.png, Col.png, …)
+- Bolas/   → imágenes .png (por ejemplo Col.png, …)
+- Jingles/ → videos .mp4 (por ejemplo Red.mp4, Col.mp4, …)
+- Como el navegador no puede listar carpetas, la lista de bolas debe estar en un arreglo JavaScript al inicio del código (const BOLAS = ["Col", "..."]), fácil de editar. Explícame cómo actualizarlo. Fondos y jingles se buscan por el mismo nombre de la bola (Fondos/<nombre>.png y Jingles/<nombre>.mp4).
+
+FORMATO
+1. La app debe tener formato vertical 9:16. En escritorio, muestra un contenedor 9:16 centrado, que ocupe el máximo alto posible de la ventana (aspect-ratio: 9/16). En móvil ocupa toda la pantalla. Todo debe ser responsive y reescalarse al cambiar el tamaño de la ventana (los elementos se posicionan con porcentajes o se recalculan al redimensionar).
+
+ESTADO INICIAL
+2. El fondo inicial es Fondos/Red.png, ajustado al contenedor 9:16 (object-fit: cover). Esta imagen contiene el árbol, con su estrella en la parte superior.
+3. Al inicio se muestra el video Jingles/Red.mp4 en un reproductor pequeño ubicado al lado DERECHO del árbol, de modo que no cubra ninguna parte del árbol. Define en el código constantes configurables (en porcentajes) para: la zona del árbol (por ejemplo un triángulo o polígono: vértice superior, base izquierda y base derecha), la zona de la estrella y la posición del reproductor, para que yo pueda ajustarlas fácilmente.
+
+BOLAS
+4. Coloca todas las imágenes de la carpeta Bolas sobre el árbol en posiciones aleatorias, dentro de la zona del árbol, con estas reglas:
+   - Todas las bolas con EXACTAMENTE el mismo diámetro.
+   - Ninguna bola puede taparse con otra (sin superposición; deja un pequeño margen).
+   - Ninguna bola puede tapar la estrella (excluye la zona de la estrella).
+   - Ninguna bola puede salir de la zona del árbol ni invadir el reproductor del jingle.
+   - Calcula automáticamente el tamaño de las bolas: el más grande posible que permita ubicarlas todas cumpliendo las reglas, pero que se vean bien (con un mínimo y un máximo razonables). Usa un algoritmo de colocación por intentos (muestreo aleatorio con verificación de distancia entre centros ≥ diámetro + margen) y, si no logra ubicarlas todas, reduce el tamaño gradualmente y reintenta.
+   - Recalcula la distribución al cambiar el tamaño de la ventana o la orientación.
+
+INTERACCIÓN (ratón y pantalla táctil)
+5. Usa Pointer Events (pointerenter / pointerleave / pointermove / pointerdown) para que funcione igual con ratón y con el dedo. En móvil, al deslizar el dedo sobre las bolas debe detectarse la bola que está bajo el dedo (usa document.elementFromPoint en pointermove, ya que touch no dispara hover). Desactiva el scroll y el zoom del gesto dentro de la app (touch-action: none).
+6. Al pasar el puntero o el dedo sobre una bola, la app identifica de cuál se trata (por ejemplo Col.png) y:
+   a) Cambia el fondo por Fondos/<nombre>.png (en el ejemplo, Fondos/Col.png). Si ese archivo no existe, usa Fondos/Red.png. Haz una transición suave (fade).
+   b) Cambia el jingle por Jingles/<nombre>.mp4 (en el ejemplo, Jingles/Col.mp4). Si no existe, usa Jingles/Red.mp4. Detecta la inexistencia con el evento "error" del video o precargando el archivo.
+   c) Resalta visualmente la bola activa (ligero aumento de escala o brillo).
+7. NINGÚN jingle se reproduce automáticamente. El reproductor debe llevar siempre botones "▶ Play" y "⏸ Pause" visibles y grandes (aptos para dedo). Solo el usuario inicia la reproducción. El video debe tener el atributo playsinline y no usar autoplay.
+8. Si el puntero o el dedo pasa de una bola a otra, se detiene inmediatamente el jingle en reproducción (pause y volver al inicio) y se carga el jingle y el fondo de la nueva bola, sin reproducirlo.
+9. Si el puntero o el dedo sale de la bola hacia un lugar que no es una bola, se detiene el jingle que esté sonando, el fondo vuelve a Red.png y se muestra de nuevo el jingle Red.mp4 (detenido, listo para darle Play).
+
+DETALLES TÉCNICOS Y DE CALIDAD
+- Evita parpadeos: precarga las imágenes de Fondos y los videos con preload="metadata".
+- Maneja con elegancia los archivos faltantes (sin errores visibles en pantalla).
+- Código limpio, comentado en español y organizado en secciones: CONFIGURACIÓN, COLOCACIÓN DE BOLAS, EVENTOS, REPRODUCTOR.
+- Indica al final cómo probar la app (por ejemplo con un servidor local como "python -m http.server", porque algunos navegadores restringen la carga de archivos locales) y qué constantes debo ajustar si la zona del árbol, la estrella o el reproductor no coinciden con mi imagen.
+
+Como una página web no puede leer por sí sola el contenido de una carpeta, te sugiero usar un vector con estos nombres: Red, Col, Ven, Arg, Bol, Chi, Cub, Ecu, Esp, Gua, Hon, Mex, PAN, Par, PRi, RDo, Sal, Uru, Usa y Vie. De esa forma, me evitas usar la terminal
+
+Entrégame el código completo del archivo index.html listo para usar.
